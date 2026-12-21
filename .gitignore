@@ -1,0 +1,21 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# OS metadata
+.DS_Store
+
+# Local scratch: benchmarks, tests, profiling tools, outputs, investigation report
+scratch/
+
+# External upstream reference and downloaded model weights
+Practical-RIFE/
+models/
+out/

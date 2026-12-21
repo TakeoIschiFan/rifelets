@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "rifelets"
+version = "0.1.0"
+description = "an efficient re-implementation of RIFE frame interpolation for lower-end consumer GPUs"
+authors = [{ name = "takeoischifan" }]
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26,<2", "torch>=2.4"]
+
+[project.urls]
+Homepage = "https://github.com/takeoischifan/rifelets"
+Repository = "https://github.com/takeoischifan/rifelets"
+Issues = "https://github.com/takeoischifan/rifelets/issues"
+
+[project.scripts]
+rifelets = "rifelets.infer_video:main"
+
+[tool.uv]
+exclude-dependencies = ["triton"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rifelets"]
+
+[dependency-groups]
+dev = [
+    "opencv-python-headless>=4.11",
+    "scikit-video>=1.1.11",
+    "torchvision>=0.20",
+    "tqdm>=4.70",
+]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-cu128", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]
+torchvision = [
+    { index = "pytorch-cu128", marker = "sys_platform == 'linux' or sys_platform == 'win32'" },
+]

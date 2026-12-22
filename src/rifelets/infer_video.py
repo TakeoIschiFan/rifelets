@@ -22,6 +22,7 @@ elif sys.platform == "darwin":
 
 import numpy as np
 import torch
+from tqdm import tqdm
 
 
 def _select_device():
@@ -49,7 +50,8 @@ def _check_ffmpeg():
 def _probe(path: str):
     cmd = ["ffprobe", "-v", "error",
            "-show_entries",
-           "stream=codec_type,width,height,avg_frame_rate,r_frame_rate,nb_frames",
+           "stream=codec_type,width,height,avg_frame_rate,r_frame_rate,nb_frames"
+           ":format=duration",
            "-of", "json", path]
     j = json.loads(subprocess.check_output(cmd, text=True))
     streams = j.get("streams", [])
@@ -61,7 +63,18 @@ def _probe(path: str):
             return float(a) / float(b) if float(b) else 0.0
         return float(s)
     fps = frac(st.get("r_frame_rate", "0/1")) or frac(st.get("avg_frame_rate", "0/1")) or 30.0
-    return int(st["width"]), int(st["height"]), fps, has_audio
+    try:
+        total_frames = int(st.get("nb_frames") or 0)
+    except (TypeError, ValueError):
+        total_frames = 0
+    if total_frames <= 0:
+        try:
+            duration = float(j.get("format", {}).get("duration") or 0.0)
+        except (TypeError, ValueError):
+            duration = 0.0
+        if duration > 0:
+            total_frames = max(1, int(round(duration * fps)))
+    return int(st["width"]), int(st["height"]), fps, has_audio, total_frames
 
 
 def _nvenc_available() -> bool:
@@ -163,7 +176,7 @@ def main(argv=None):
     torch.set_grad_enabled(False)
     dev = _select_device()
 
-    w, h, in_fps, has_audio = _probe(args.input)
+    w, h, in_fps, has_audio, total_in = _probe(args.input)
     out_fps = in_fps * args.multi
     tmp = max(1, int(round(64 / args.scale)))
     ph = ((h - 1) // tmp + 1) * tmp
@@ -172,6 +185,10 @@ def main(argv=None):
     model = _create_model(dev, args.scale)
     out_buf = torch.empty((1, 3, ph, pw), device=dev,
                           memory_format=torch.contiguous_format)
+    total_model_frames = ((total_in - 1) * (args.multi - 1)
+                          if total_in > 1 else None)
+    progress = tqdm(total=total_model_frames, desc="Interpolating",
+                    unit="frame", dynamic_ncols=True, file=sys.stderr)
 
     stem, ext = os.path.splitext(args.input)
     out_path = f"{stem}-{args.multi}x{ext or '.mp4'}"
@@ -241,6 +258,7 @@ def main(argv=None):
             for k in range(1, args.multi):
                 with torch.inference_mode():
                     model.forward(I0, I1, k / args.multi, out=out_buf)
+                progress.update()
                 emit(out_buf)
             cur = nxt
             I0 = in_bufs[cur]
@@ -249,6 +267,7 @@ def main(argv=None):
     write_q.put(None)
     enc_t.join()
     dec_t.join(timeout=5)
+    progress.close()
     if dec_err:
         print("decode error:", "; ".join(dec_err), file=sys.stderr)
     if enc_err:

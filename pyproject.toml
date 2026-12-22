@@ -11,7 +11,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.10"
-dependencies = ["numpy>=1.26,<2", "torch>=2.4"]
+dependencies = ["numpy>=1.26,<2", "torch>=2.4", "tqdm>=4.70"]
 
 [project.urls]
 Homepage = "https://github.com/takeoischifan/rifelets"
@@ -32,7 +32,6 @@ dev = [
     "opencv-python-headless>=4.11",
     "scikit-video>=1.1.11",
     "torchvision>=0.20",
-    "tqdm>=4.70",
 ]
 
 [[tool.uv.index]]

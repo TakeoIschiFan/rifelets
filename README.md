@@ -42,9 +42,9 @@ Speeds on my RTX 2080 SUPER (8 GB)
 
 | Input  | rifelets latency | Upstream latency | Speed vs upstream | rifelets peak alloc | Upstream peak alloc | Peak memory vs upstream |
 |---|---:|---:|---:|---:|---:|---:|
-| 720p  | **15.0 ms** | 24.5 ms | **1.63×** | 407.1 MB | 871.0 MB | **2.1× less** |
-| 1080p | **30.9 ms** | 54.5 ms | **1.76×** | 837.3 MB | 1919.8 MB | **2.3× less** |
-| 4K  | **123.7 ms** | OOM | — | 3275.1 MB | OOM | — |
+| 720p  | **11.4 ms** | 22.7 ms | **2.0×** | 398.0 MB | 939.0 MB | **2.4× less** |
+| 1080p | **25.5 ms** | 50.8 ms | **2.0×** | 860.2 MB | 2040.2 MB | **2.4× less** |
+| 4K  | **93.1 ms** | OOM | — | 3168.1 MB | OOM | — |
 
 
 
